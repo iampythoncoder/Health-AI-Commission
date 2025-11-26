@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>HealthifyAI — Upload Food Photo</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display:flex; align-items:center; justify-content:center; height:100vh; background:#f7f7f8; }
+    .card { background: white; padding:24px; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,0.06); width:420px; }
+    input[type=file]{ display:block; margin-bottom:12px; }
+    button{ padding:10px 14px; border-radius:8px; border: none; cursor:pointer; background:#2b6cb0; color:white; }
+    pre{ background:#f2f2f4; padding:12px; border-radius:8px; overflow:auto; max-height:240px;}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>HealthifyAI — Food Photo Analyzer</h2>
+    <p>Upload a photo of food and get a quick analysis (ingredients + rough calorie estimate).</p>
+    <form id="uploadForm">
+      <input type="file" id="photo" name="photo" accept="image/*" required />
+      <button type="submit">Analyze</button>
+    </form>
+    <hr/>
+    <div id="result"><em>No result yet.</em></div>
+  </div>
+  <script>
+    const form = document.getElementById('uploadForm');
+    const resultDiv = document.getElementById('result');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const file = document.getElementById('photo').files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append('photo', file);
+      resultDiv.innerHTML = '<em>Analyzing... (may take a few seconds)</em>';
+      try {
+        const res = await fetch('/upload', { method: 'POST', body: fd });
+        const json = await res.json();
+        resultDiv.innerHTML = '<pre>' + JSON.stringify(json, null, 2) + '</pre>';
+      } catch (err) {
+        resultDiv.innerText = 'Error: ' + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
